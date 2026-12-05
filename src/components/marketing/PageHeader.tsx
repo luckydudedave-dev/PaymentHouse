@@ -17,7 +17,9 @@ export function PageHeader({
       <div className="absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
       <div className="container-page relative py-20 text-center md:py-24">
         {eyebrow && (
-          <p className="text-sm font-semibold uppercase tracking-widest text-primary-glow">{eyebrow}</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary-glow">
+            {eyebrow}
+          </p>
         )}
         <h1 className="mx-auto mt-3 max-w-3xl text-4xl font-bold tracking-tight text-navy-foreground md:text-5xl">
           {title}

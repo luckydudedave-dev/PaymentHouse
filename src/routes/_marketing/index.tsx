@@ -50,25 +50,73 @@ export const Route = createFileRoute("/_marketing/")({
 });
 
 const FEATURES = [
-  { icon: ArrowDownToLine, title: "Deposit", text: "Fund your account with 8 major coins or a US bank transfer." },
-  { icon: Send, title: "Send", text: "Instant, free transfers to any PaymentHouse user — or any external wallet." },
-  { icon: ArrowUpFromLine, title: "Withdraw", text: "Cash out to your own wallet or straight to your US bank account." },
-  { icon: Building2, title: "US bank transfers", text: "ACH and wire support with clear instructions and reference codes." },
-  { icon: LineChart, title: "Portfolio tracking", text: "Live USD value, allocation and history for every asset you hold." },
-  { icon: Headphones, title: "24/7 support", text: "Real people ready to help, any time of day, in your dashboard." },
+  {
+    icon: ArrowDownToLine,
+    title: "Deposit",
+    text: "Fund your account with 8 major coins or a US bank transfer.",
+  },
+  {
+    icon: Send,
+    title: "Send",
+    text: "Instant, free transfers to any PaymentHouse user — or any external wallet.",
+  },
+  {
+    icon: ArrowUpFromLine,
+    title: "Withdraw",
+    text: "Cash out to your own wallet or straight to your US bank account.",
+  },
+  {
+    icon: Building2,
+    title: "US bank transfers",
+    text: "ACH and wire support with clear instructions and reference codes.",
+  },
+  {
+    icon: LineChart,
+    title: "Portfolio tracking",
+    text: "Live USD value, allocation and history for every asset you hold.",
+  },
+  {
+    icon: Headphones,
+    title: "24/7 support",
+    text: "Real people ready to help, any time of day, in your dashboard.",
+  },
 ];
 
 const STEPS = [
-  { icon: UserPlus, title: "Create your account", text: "Sign up in under two minutes and verify your email." },
-  { icon: Wallet, title: "Fund your wallet", text: "Deposit crypto or send a US bank transfer to your account." },
-  { icon: Send, title: "Invest, send, withdraw", text: "Track your portfolio and move money whenever you want." },
+  {
+    icon: UserPlus,
+    title: "Create your account",
+    text: "Sign up in under two minutes and verify your email.",
+  },
+  {
+    icon: Wallet,
+    title: "Fund your wallet",
+    text: "Deposit crypto or send a US bank transfer to your account.",
+  },
+  {
+    icon: Send,
+    title: "Invest, send, withdraw",
+    text: "Track your portfolio and move money whenever you want.",
+  },
 ];
 
 const SECURITY = [
-  { icon: KeyRound, title: "Two-factor authentication", text: "Protect sign-ins and withdrawals with a second step." },
-  { icon: Snowflake, title: "Cold storage", text: "The majority of customer funds are held offline." },
+  {
+    icon: KeyRound,
+    title: "Two-factor authentication",
+    text: "Protect sign-ins and withdrawals with a second step.",
+  },
+  {
+    icon: Snowflake,
+    title: "Cold storage",
+    text: "The majority of customer funds are held offline.",
+  },
   { icon: Lock, title: "End-to-end encryption", text: "Data encrypted in transit and at rest." },
-  { icon: FileLock2, title: "Audit logs", text: "Every login and account change is recorded and tamper-proof." },
+  {
+    icon: FileLock2,
+    title: "Audit logs",
+    text: "Every login and account change is recorded and tamper-proof.",
+  },
 ];
 
 const STATS = [
@@ -80,17 +128,20 @@ const STATS = [
 
 const TESTIMONIALS = [
   {
-    quote: "Withdrawing to my bank used to take a week elsewhere. With PaymentHouse it landed in two days, with updates all the way.",
+    quote:
+      "Withdrawing to my bank used to take a week elsewhere. With PaymentHouse it landed in two days, with updates all the way.",
     name: "Daniel M.",
     role: "Freelance developer, Texas",
   },
   {
-    quote: "I pay my overseas team in USDT every month. Sending is instant and the fees are clear before I confirm.",
+    quote:
+      "I pay my overseas team in USDT every month. Sending is instant and the fees are clear before I confirm.",
     name: "Amara O.",
     role: "Agency founder",
   },
   {
-    quote: "The dashboard is clean and the support team actually answers. Exactly what I wanted from a crypto platform.",
+    quote:
+      "The dashboard is clean and the support team actually answers. Exactly what I wanted from a crypto platform.",
     name: "Sophie L.",
     role: "Long-term investor",
   },
@@ -116,8 +167,8 @@ function HomePage() {
               <span className="text-gradient-primary">Confidence</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-muted">
-              One secure account for Bitcoin, Ethereum, stablecoins and US dollars. Deposit, send
-              to anyone, withdraw to your bank and watch your portfolio grow.
+              One secure account for Bitcoin, Ethereum, stablecoins and US dollars. Deposit, send to
+              anyone, withdraw to your bank and watch your portfolio grow.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="xl">
@@ -213,7 +264,10 @@ function HomePage() {
           />
           <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-4">
             {COINS.map((c) => (
-              <div key={c.symbol} className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
+              <div
+                key={c.symbol}
+                className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-card"
+              >
                 <CoinAvatar symbol={c.symbol} className="h-11 w-11" />
                 <div>
                   <p className="font-semibold">{c.name}</p>
@@ -237,7 +291,9 @@ function HomePage() {
         <div className="absolute inset-0 bg-grid opacity-40" />
         <div className="container-page relative grid items-center gap-14 lg:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-primary-glow">Security & trust</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-primary-glow">
+              Security & trust
+            </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-navy-foreground md:text-4xl">
               Built like a bank. Designed for crypto.
             </h2>
@@ -253,7 +309,10 @@ function HomePage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {SECURITY.map((s) => (
-              <div key={s.title} className="rounded-2xl border border-navy-border bg-navy-elevated p-6">
+              <div
+                key={s.title}
+                className="rounded-2xl border border-navy-border bg-navy-elevated p-6"
+              >
                 <s.icon className="h-6 w-6 text-primary-glow" />
                 <h3 className="mt-4 font-semibold text-navy-foreground">{s.title}</h3>
                 <p className="mt-1.5 text-sm text-navy-muted">{s.text}</p>
@@ -268,7 +327,9 @@ function HomePage() {
         <div className="container-page grid grid-cols-2 gap-8 text-center md:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label}>
-              <p className="text-3xl font-extrabold tracking-tight text-primary-foreground md:text-4xl">{s.value}</p>
+              <p className="text-3xl font-extrabold tracking-tight text-primary-foreground md:text-4xl">
+                {s.value}
+              </p>
               <p className="mt-1 text-sm text-primary-foreground/75">{s.label}</p>
             </div>
           ))}
@@ -288,7 +349,9 @@ function HomePage() {
                       <Star key={k} className="h-4 w-4 fill-current" />
                     ))}
                   </div>
-                  <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed">“{t.quote}”</blockquote>
+                  <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed">
+                    “{t.quote}”
+                  </blockquote>
                   <figcaption className="mt-6">
                     <p className="font-semibold">{t.name}</p>
                     <p className="text-sm text-muted-foreground">{t.role}</p>

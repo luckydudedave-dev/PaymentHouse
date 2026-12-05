@@ -4,11 +4,28 @@ import { AlertTriangle, Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { friendlyFirebaseError } from "@/lib/firebase/errors";
 import { cn } from "@/lib/utils";
 
-export function PageTitle({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+export function PageTitle({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -20,7 +37,19 @@ export function PageTitle({ title, description, actions }: { title: string; desc
   );
 }
 
-export function Panel({ title, action, children, className, bodyClassName }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string }) {
+export function Panel({
+  title,
+  action,
+  children,
+  className,
+  bodyClassName,
+}: {
+  title?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  bodyClassName?: string;
+}) {
   return (
     <section className={cn("rounded-2xl border bg-card shadow-card", className)}>
       {(title || action) && (
@@ -34,12 +63,26 @@ export function Panel({ title, action, children, className, bodyClassName }: { t
   );
 }
 
-export function StatCard({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode }) {
+export function StatCard({
+  label,
+  value,
+  hint,
+  icon,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  icon?: ReactNode;
+}) {
   return (
     <div className="rounded-2xl border bg-card p-5 shadow-card">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        {icon && <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary">{icon}</span>}
+        {icon && (
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary">
+            {icon}
+          </span>
+        )}
       </div>
       <p className="mt-3 text-2xl font-bold tracking-tight">{value}</p>
       {hint && <div className="mt-1 text-sm text-muted-foreground">{hint}</div>}
@@ -48,16 +91,31 @@ export function StatCard({ label, value, hint, icon }: { label: string; value: R
 }
 
 /** Loading skeleton / error box / content, in that order. */
-export function Loadable({ loading, error, children, rows = 4 }: { loading: boolean; error: string | null; children: ReactNode; rows?: number }) {
+export function Loadable({
+  loading,
+  error,
+  children,
+  rows = 4,
+}: {
+  loading: boolean;
+  error: string | null;
+  children: ReactNode;
+  rows?: number;
+}) {
   if (loading)
     return (
       <div className="space-y-3" aria-busy="true">
-        {Array.from({ length: rows }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+        {Array.from({ length: rows }, (_, i) => (
+          <Skeleton key={i} className="h-12 w-full" />
+        ))}
       </div>
     );
   if (error)
     return (
-      <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+      <div
+        role="alert"
+        className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+      >
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
         <div>
           <p className="font-medium">We couldn't load this.</p>
@@ -106,16 +164,37 @@ export function useAction() {
   return { busy, run };
 }
 
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel = "Confirm", onConfirm, busy, destructive, children }: {
-  open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: ReactNode; confirmLabel?: string;
-  onConfirm: () => void; busy?: boolean; destructive?: boolean; children?: ReactNode;
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel = "Confirm",
+  onConfirm,
+  busy,
+  destructive,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  title: string;
+  description?: ReactNode;
+  confirmLabel?: string;
+  onConfirm: () => void;
+  busy?: boolean;
+  destructive?: boolean;
+  children?: ReactNode;
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          {description && <AlertDialogDescription asChild><div>{description}</div></AlertDialogDescription>}
+          {description && (
+            <AlertDialogDescription asChild>
+              <div>{description}</div>
+            </AlertDialogDescription>
+          )}
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
@@ -126,7 +205,9 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
               e.preventDefault();
               onConfirm();
             }}
-            className={cn(destructive && "bg-destructive text-destructive-foreground hover:bg-destructive/90")}
+            className={cn(
+              destructive && "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+            )}
           >
             {busy ? "Working…" : confirmLabel}
           </AlertDialogAction>

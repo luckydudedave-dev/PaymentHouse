@@ -5,15 +5,35 @@ import { CtaBanner } from "@/components/marketing/CtaBanner";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/_marketing/about")({
-  head: () => pageMeta("About us", "PaymentHouse makes investing, sending and receiving crypto simple, transparent and secure."),
+  head: () =>
+    pageMeta(
+      "About us",
+      "PaymentHouse makes investing, sending and receiving crypto simple, transparent and secure.",
+    ),
   component: AboutPage,
 });
 
 const VALUES = [
-  { icon: ShieldCheck, title: "Security first", text: "Every product decision starts with protecting customer funds and data." },
-  { icon: Sparkles, title: "Radical clarity", text: "Fees, statuses and timelines are shown up-front. No surprises." },
-  { icon: HeartHandshake, title: "Human support", text: "Real specialists, available around the clock." },
-  { icon: Globe2, title: "Built for everyone", text: "From first-time investors to global businesses in 120+ countries." },
+  {
+    icon: ShieldCheck,
+    title: "Security first",
+    text: "Every product decision starts with protecting customer funds and data.",
+  },
+  {
+    icon: Sparkles,
+    title: "Radical clarity",
+    text: "Fees, statuses and timelines are shown up-front. No surprises.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Human support",
+    text: "Real specialists, available around the clock.",
+  },
+  {
+    icon: Globe2,
+    title: "Built for everyone",
+    text: "From first-time investors to global businesses in 120+ countries.",
+  },
 ];
 
 function AboutPage() {
@@ -34,8 +54,8 @@ function AboutPage() {
           <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
             <p>
               PaymentHouse brings deposits, transfers, withdrawals and portfolio tracking into a
-              single, secure account — with US bank rails built in, so getting in and out of
-              crypto is as easy as using your bank app.
+              single, secure account — with US bank rails built in, so getting in and out of crypto
+              is as easy as using your bank app.
             </p>
             <p>
               Behind the scenes, every balance change is written to an immutable ledger and every

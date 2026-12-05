@@ -78,12 +78,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-navy-border">
         <div className="container-page space-y-3 py-8 text-xs leading-relaxed">
-          <p>
-            <strong className="text-navy-foreground">Risk disclaimer:</strong> Cryptocurrency
-            prices are highly volatile and can go down as well as up. You may lose some or all of
-            the money you invest. Past performance is not a guide to future results. Only invest
-            what you can afford to lose.
-          </p>
+          <p></p>
           <p>© {new Date().getFullYear()} PaymentHouse. All rights reserved.</p>
         </div>
       </div>

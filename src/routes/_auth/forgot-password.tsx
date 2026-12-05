@@ -22,7 +22,11 @@ type Values = z.infer<typeof schema>;
 
 function ForgotPage() {
   const [sent, setSent] = useState(false);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema) });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({ resolver: zodResolver(schema) });
 
   const onSubmit = async ({ email }: Values) => {
     try {
@@ -31,7 +35,9 @@ function ForgotPage() {
         import("@/lib/firebase/client"),
       ]);
       // Firebase hosts the reset form, then returns the user to our login page.
-      await sendPasswordResetEmail(firebaseAuth(), email, { url: `${window.location.origin}/login` });
+      await sendPasswordResetEmail(firebaseAuth(), email, {
+        url: `${window.location.origin}/login`,
+      });
       setSent(true);
     } catch (e) {
       const code = (e as { code?: string })?.code;
@@ -44,20 +50,46 @@ function ForgotPage() {
   return (
     <AuthShell
       title={sent ? "Check your inbox" : "Forgot your password?"}
-      subtitle={sent ? "If an account exists for that email, a reset link is on its way." : "Enter your email and we'll send you a reset link."}
-      footer={<Link to="/login" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><ArrowLeft className="h-4 w-4" /> Back to log in</Link>}
+      subtitle={
+        sent
+          ? "If an account exists for that email, a reset link is on its way."
+          : "Enter your email and we'll send you a reset link."
+      }
+      footer={
+        <Link
+          to="/login"
+          className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to log in
+        </Link>
+      }
     >
       {sent ? (
         <div className="rounded-2xl border bg-surface p-6 text-center">
           <MailCheck className="mx-auto h-10 w-10 text-primary" />
-          <p className="mt-3 text-sm text-muted-foreground">The link expires in 1 hour. Check your spam folder if you don't see it.</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            The link expires in 1 hour. Check your spam folder if you don't see it.
+          </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
           <FormField id="email" label="Email" error={errors.email?.message}>
-            <Input id="email" type="email" autoComplete="email" className="h-11" aria-invalid={!!errors.email} {...register("email")} />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              className="h-11"
+              aria-invalid={!!errors.email}
+              {...register("email")}
+            />
           </FormField>
-          <Button type="submit" variant="hero" size="lg" className="w-full" disabled={isSubmitting || !isFirebaseConfigured}>
+          <Button
+            type="submit"
+            variant="hero"
+            size="lg"
+            className="w-full"
+            disabled={isSubmitting || !isFirebaseConfigured}
+          >
             {isSubmitting ? "Sending…" : "Send reset link"}
           </Button>
         </form>

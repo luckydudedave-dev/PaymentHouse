@@ -1,10 +1,10 @@
-
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
   CreditCard,
-  History,
+  DollarSign,
   LayoutDashboard,
+  ReceiptText,
   Settings,
 } from "lucide-react";
 
@@ -23,20 +23,21 @@ const NAV: NavItem[] = [
     exact: true,
   },
   {
-    to: "/dashboard/convert",
-    label: "Convert",
+    to: "/dashboard/transactions",
+    label: "Transaction History",
+    icon: ReceiptText,
+  },
+  {
+    to: "/dashboard/Ethereum",
+    label: "Ethereum",
     icon: ArrowLeftRight,
   },
   {
-    to: "/dashboard/billing",
-    label: "Billing",
-    icon: CreditCard,
+    to: "/dashboard/USD",
+    label: "USD",
+    icon: DollarSign,
   },
-  {
-    to: "/dashboard/billing-history",
-    label: "Billing History",
-    icon: History,
-  },
+ 
   {
     to: "/dashboard/settings",
     label: "Settings",

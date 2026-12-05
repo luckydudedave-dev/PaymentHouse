@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -22,11 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/lib/firebase/auth";
 import { useNotifications, useProfile } from "@/lib/data/hooks";
 import { formatDate } from "@/lib/data/format";
@@ -40,16 +35,9 @@ export type NavItem = {
 };
 
 /** Full-screen loader used while auth state resolves. */
-export function ScreenLoader({
-  label = "Loading your account…",
-}: {
-  label?: string;
-}) {
+export function ScreenLoader({ label = "Loading your account…" }: { label?: string }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center bg-surface"
-      role="status"
-    >
+    <div className="flex min-h-screen items-center justify-center bg-surface" role="status">
       <div className="flex flex-col items-center gap-4">
         <span className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
         <p className="text-sm text-muted-foreground">{label}</p>
@@ -66,11 +54,7 @@ export function useGuard(area: "user" | "staff") {
   useEffect(() => {
     if (auth.status === "signed_out") {
       navigate({ to: "/login" });
-    } else if (
-      auth.status === "signed_in" &&
-      area === "staff" &&
-      !auth.isStaff
-    ) {
+    } else if (auth.status === "signed_in" && area === "staff" && !auth.isStaff) {
       toast.error("That area is for PaymentHouse staff only.");
       navigate({ to: "/dashboard" });
     }
@@ -95,11 +79,7 @@ function SideNav({
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       {/* PaymentHouse logo: returns to public homepage on desktop and mobile */}
       <div className="flex h-16 items-center px-5">
-        <Link
-          to="/"
-          onClick={onNavigate}
-          aria-label="Go to PaymentHouse homepage"
-        >
+        <Link to="/" onClick={onNavigate} aria-label="Go to PaymentHouse homepage">
           <Logo tone="light" />
         </Link>
       </div>
@@ -111,10 +91,7 @@ function SideNav({
         </p>
       )}
 
-      <nav
-        aria-label="Dashboard"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-3"
-      >
+      <nav aria-label="Dashboard" className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
         {items.map((n) => (
           <Link
             key={n.to}
@@ -145,16 +122,7 @@ function SideNav({
           </Link>
         )}
 
-        {area === "staff" && (
-          <Link
-            to="/dashboard"
-            onClick={onNavigate}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-sidebar-accent"
-          >
-            <UserRound className="h-4 w-4" />
-            My wallet
-          </Link>
-        )}
+     
       </div>
     </div>
   );
@@ -177,10 +145,7 @@ function Notifications({ uid }: { uid: string }) {
       const batch = fs.writeBatch(firestore());
 
       unread.forEach((n) =>
-        batch.update(
-          fs.doc(firestore(), "notifications", uid, "items", n.id),
-          { read: true },
-        ),
+        batch.update(fs.doc(firestore(), "notifications", uid, "items", n.id), { read: true }),
       );
 
       await batch.commit();
@@ -206,9 +171,7 @@ function Notifications({ uid }: { uid: string }) {
       </PopoverTrigger>
 
       <PopoverContent align="end" className="w-80 p-0">
-        <p className="border-b px-4 py-3 text-sm font-semibold">
-          Notifications
-        </p>
+        <p className="border-b px-4 py-3 text-sm font-semibold">Notifications</p>
 
         <div className="max-h-80 overflow-y-auto">
           {(data ?? []).length === 0 && (
@@ -220,16 +183,11 @@ function Notifications({ uid }: { uid: string }) {
           {(data ?? []).map((n) => (
             <div
               key={n.id}
-              className={cn(
-                "border-b px-4 py-3 last:border-0",
-                !n.read && "bg-accent/50",
-              )}
+              className={cn("border-b px-4 py-3 last:border-0", !n.read && "bg-accent/50")}
             >
               <p className="text-sm font-medium">{n.title}</p>
               <p className="text-sm text-muted-foreground">{n.body}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {formatDate(n.createdAt)}
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{formatDate(n.createdAt)}</p>
             </div>
           ))}
         </div>
@@ -253,11 +211,7 @@ export function AppShell({
   const [open, setOpen] = useState(false);
 
   const { data: profile } = useProfile(auth.user?.uid);
-  const name =
-    profile?.name ||
-    auth.user?.displayName ||
-    auth.user?.email ||
-    "Account";
+  const name = profile?.name || auth.user?.displayName || auth.user?.email || "Account";
 
   const logout = async () => {
     await auth.signOut();
@@ -277,11 +231,7 @@ export function AppShell({
         <SheetContent side="left" className="w-72 border-0 p-0">
           <SheetTitle className="sr-only">Menu</SheetTitle>
 
-          <SideNav
-            items={items}
-            area={area}
-            onNavigate={() => setOpen(false)}
-          />
+          <SideNav items={items} area={area} onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
 
@@ -291,8 +241,8 @@ export function AppShell({
             role="status"
             className="bg-warning/15 px-4 py-2 text-center text-xs font-medium sm:text-sm"
           >
-            Preview mode — you're seeing sample data. Connect Firebase to use
-            real accounts and balances.
+            Preview mode — you're seeing sample data. Connect Firebase to use real accounts and
+            balances.
           </p>
         )}
 
@@ -320,9 +270,7 @@ export function AppShell({
                   {name.slice(0, 1).toUpperCase()}
                 </span>
 
-                <span className="hidden max-w-40 truncate text-sm sm:inline">
-                  {name}
-                </span>
+                <span className="hidden max-w-40 truncate text-sm sm:inline">{name}</span>
               </Button>
             </DropdownMenuTrigger>
 

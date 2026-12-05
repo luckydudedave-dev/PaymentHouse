@@ -2,7 +2,8 @@
 export type Role = "user" | "admin" | "subadmin";
 export type UserStatus = "pending_verification" | "active" | "suspended" | "restricted" | "closed";
 export type KycStatus = "none" | "pending" | "approved" | "rejected";
-export type TxType = "deposit" | "withdrawal" | "transfer_in" | "transfer_out" | "admin_credit" | "admin_debit";
+export type TxType =
+  "deposit" | "withdrawal" | "transfer_in" | "transfer_out" | "admin_credit" | "admin_debit";
 export type TxStatus = "pending" | "processing" | "completed" | "rejected" | "failed";
 export type Method = "crypto" | "bank" | "internal" | "admin";
 
@@ -14,7 +15,13 @@ export type BankDetails = {
   holderName: string;
 };
 
-export type SavedAddress = { id: string; label: string; asset: string; network: string; address: string };
+export type SavedAddress = {
+  id: string;
+  label: string;
+  asset: string;
+  network: string;
+  address: string;
+};
 export type SavedBank = BankDetails & { id: string; label: string };
 
 export type UserProfile = {
@@ -143,4 +150,10 @@ export type Ticket = {
   createdAt: number;
 };
 
-export type AppNotification = { id: string; title: string; body: string; read: boolean; createdAt: number };
+export type AppNotification = {
+  id: string;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: number;
+};

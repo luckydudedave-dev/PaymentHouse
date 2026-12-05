@@ -1,4 +1,9 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export const FAQS = [
   {
@@ -29,10 +34,16 @@ export const FAQS = [
 
 export function FaqList({ items = FAQS }: { items?: { q: string; a: string }[] }) {
   return (
-    <Accordion type="single" collapsible className="divide-y rounded-2xl border bg-card px-6 shadow-card">
+    <Accordion
+      type="single"
+      collapsible
+      className="divide-y rounded-2xl border bg-card px-6 shadow-card"
+    >
       {items.map((f, i) => (
         <AccordionItem key={f.q} value={`item-${i}`} className="border-0">
-          <AccordionTrigger className="py-5 text-base font-semibold hover:no-underline">{f.q}</AccordionTrigger>
+          <AccordionTrigger className="py-5 text-base font-semibold hover:no-underline">
+            {f.q}
+          </AccordionTrigger>
           <AccordionContent className="pb-5 text-[15px] leading-relaxed text-muted-foreground">
             {f.a}
           </AccordionContent>

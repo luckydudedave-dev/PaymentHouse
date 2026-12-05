@@ -5,7 +5,17 @@ import { Logo } from "@/components/brand/Logo";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 
 /** Split layout for login / register / reset: form on the left, brand panel on the right. */
-export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
+export function AuthShell({
+  title,
+  subtitle,
+  children,
+  footer,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="flex flex-col px-6 py-8 sm:px-12">
@@ -16,7 +26,10 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-muted-foreground">{subtitle}</p>}
           {!isFirebaseConfigured && (
-            <p role="status" className="mt-6 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+            <p
+              role="status"
+              className="mt-6 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
+            >
               Firebase isn't connected yet, so sign-in is disabled. It will work as soon as the
               Firebase web config is added.
             </p>
@@ -50,15 +63,33 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   );
 }
 
-export function FormField({ id, label, error, children, hint }: { id: string; label: string; error?: string | undefined; hint?: ReactNode; children: ReactNode }) {
+export function FormField({
+  id,
+  label,
+  error,
+  children,
+  hint,
+}: {
+  id: string;
+  label: string;
+  error?: string | undefined;
+  hint?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label htmlFor={id} className="text-sm font-medium">{label}</label>
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
         {hint}
       </div>
       {children}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

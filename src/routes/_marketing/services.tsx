@@ -1,12 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, Building2, Check, LineChart, Send, Users } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  ArrowUpFromLine,
+  Building2,
+  Check,
+  LineChart,
+  Send,
+  Users,
+} from "lucide-react";
 import { PageHeader } from "@/components/marketing/PageHeader";
 import { CtaBanner } from "@/components/marketing/CtaBanner";
 import { Button } from "@/components/ui/button";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/_marketing/services")({
-  head: () => pageMeta("Products & services", "Crypto deposits, instant transfers, wallet and US bank withdrawals, and portfolio tracking."),
+  head: () =>
+    pageMeta(
+      "Products & services",
+      "Crypto deposits, instant transfers, wallet and US bank withdrawals, and portfolio tracking.",
+    ),
   component: ServicesPage,
 });
 
@@ -27,7 +40,11 @@ const SERVICES = [
     icon: ArrowUpFromLine,
     title: "Withdraw your way",
     text: "Withdraw to your own crypto wallet or directly to a US checking or savings account.",
-    points: ["Saved addresses & banks", "Live status tracking", "Funds held safely while processing"],
+    points: [
+      "Saved addresses & banks",
+      "Live status tracking",
+      "Funds held safely while processing",
+    ],
   },
   {
     icon: LineChart,

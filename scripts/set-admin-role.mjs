@@ -11,9 +11,7 @@ const rl = createInterface({
 });
 
 try {
-  const confirmation = await rl.question(
-    `Type PROMOTE ${targetEmail} to confirm: `
-  );
+  const confirmation = await rl.question(`Type PROMOTE ${targetEmail} to confirm: `);
 
   if (confirmation.trim() !== `PROMOTE ${targetEmail}`) {
     console.log("Cancelled. No changes were made.");

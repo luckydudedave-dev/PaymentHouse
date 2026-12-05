@@ -10,7 +10,13 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { COUNTRIES } from "@/lib/countries";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { friendlyFirebaseError } from "@/lib/firebase/errors";
@@ -25,7 +31,10 @@ const schema = z
   .object({
     fullName: z.string().trim().min(2, "Enter your full name").max(100),
     email: z.string().trim().email("Enter a valid email").max(255),
-    phone: z.string().trim().regex(/^\+?[0-9\s()-]{7,20}$/, "Enter a valid phone number"),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^\+?[0-9\s()-]{7,20}$/, "Enter a valid phone number"),
     country: z.string().min(1, "Select your country"),
     password: z
       .string()
@@ -40,7 +49,12 @@ type Values = z.infer<typeof schema>;
 
 function RegisterPage() {
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { country: "", terms: undefined as unknown as true },
   });
@@ -58,7 +72,13 @@ function RegisterPage() {
       // by the onUserCreate Cloud Function and are blocked for clients by Firestore rules.
       await fs.setDoc(
         fs.doc(firestore(), "users", cred.user.uid),
-        { name: v.fullName, email: v.email, phone: v.phone, country: v.country, createdAt: fs.serverTimestamp() },
+        {
+          name: v.fullName,
+          email: v.email,
+          phone: v.phone,
+          country: v.country,
+          createdAt: fs.serverTimestamp(),
+        },
         { merge: true },
       );
       await auth.sendEmailVerification(cred.user, { url: `${window.location.origin}/login` });
@@ -75,8 +95,8 @@ function RegisterPage() {
         <div className="rounded-2xl border bg-surface p-6 text-center">
           <MailCheck className="mx-auto h-10 w-10 text-primary" />
           <p className="mt-4 text-sm text-muted-foreground">
-            Click the link in the email to verify your account, then log in. Your account will
-            stay in “pending verification” until our team reviews it.
+            Click the link in the email to verify your account, then log in. Your account will stay
+            in “pending verification” until our team reviews it.
           </p>
           <Button asChild variant="hero" className="mt-6 w-full" size="lg">
             <Link to="/login">Go to log in</Link>
@@ -90,7 +110,14 @@ function RegisterPage() {
     <AuthShell
       title="Create your account"
       subtitle="It's free and takes less than two minutes."
-      footer={<>Already have an account? <Link to="/login" className="font-semibold text-primary hover:underline">Log in</Link></>}
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link to="/login" className="font-semibold text-primary hover:underline">
+            Log in
+          </Link>
+        </>
+      }
     >
       <GoogleButton disabled={!isFirebaseConfigured} />
       <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-muted-foreground">
@@ -98,14 +125,35 @@ function RegisterPage() {
       </div>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <FormField id="fullName" label="Full name" error={errors.fullName?.message}>
-          <Input id="fullName" autoComplete="name" className="h-11" aria-invalid={!!errors.fullName} {...register("fullName")} />
+          <Input
+            id="fullName"
+            autoComplete="name"
+            className="h-11"
+            aria-invalid={!!errors.fullName}
+            {...register("fullName")}
+          />
         </FormField>
         <FormField id="email" label="Email" error={errors.email?.message}>
-          <Input id="email" type="email" autoComplete="email" className="h-11" aria-invalid={!!errors.email} {...register("email")} />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            className="h-11"
+            aria-invalid={!!errors.email}
+            {...register("email")}
+          />
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField id="phone" label="Phone" error={errors.phone?.message}>
-            <Input id="phone" type="tel" autoComplete="tel" placeholder="+1 555 000 0000" className="h-11" aria-invalid={!!errors.phone} {...register("phone")} />
+            <Input
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+1 555 000 0000"
+              className="h-11"
+              aria-invalid={!!errors.phone}
+              {...register("phone")}
+            />
           </FormField>
           <FormField id="country" label="Country" error={errors.country?.message}>
             <Controller
@@ -118,7 +166,9 @@ function RegisterPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {COUNTRIES.map((c) => (
-                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -128,10 +178,24 @@ function RegisterPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField id="password" label="Password" error={errors.password?.message}>
-            <Input id="password" type="password" autoComplete="new-password" className="h-11" aria-invalid={!!errors.password} {...register("password")} />
+            <Input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              className="h-11"
+              aria-invalid={!!errors.password}
+              {...register("password")}
+            />
           </FormField>
           <FormField id="confirm" label="Confirm password" error={errors.confirm?.message}>
-            <Input id="confirm" type="password" autoComplete="new-password" className="h-11" aria-invalid={!!errors.confirm} {...register("confirm")} />
+            <Input
+              id="confirm"
+              type="password"
+              autoComplete="new-password"
+              className="h-11"
+              aria-invalid={!!errors.confirm}
+              {...register("confirm")}
+            />
           </FormField>
         </div>
         <Controller
@@ -140,17 +204,39 @@ function RegisterPage() {
           render={({ field }) => (
             <div className="space-y-1">
               <label className="flex items-start gap-3 text-sm text-muted-foreground">
-                <Checkbox checked={field.value === true} onCheckedChange={(c) => field.onChange(c === true ? true : undefined)} className="mt-0.5" aria-invalid={!!errors.terms} />
+                <Checkbox
+                  checked={field.value === true}
+                  onCheckedChange={(c) => field.onChange(c === true ? true : undefined)}
+                  className="mt-0.5"
+                  aria-invalid={!!errors.terms}
+                />
                 <span>
-                  I agree to the <Link to="/terms" className="font-medium text-primary hover:underline">Terms</Link> and{" "}
-                  <Link to="/privacy" className="font-medium text-primary hover:underline">Privacy Policy</Link>.
+                  I agree to the{" "}
+                  <Link to="/terms" className="font-medium text-primary hover:underline">
+                    Terms
+                  </Link>{" "}
+                  and{" "}
+                  <Link to="/privacy" className="font-medium text-primary hover:underline">
+                    Privacy Policy
+                  </Link>
+                  .
                 </span>
               </label>
-              {errors.terms && <p role="alert" className="text-sm text-destructive">{errors.terms.message}</p>}
+              {errors.terms && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.terms.message}
+                </p>
+              )}
             </div>
           )}
         />
-        <Button type="submit" variant="hero" size="lg" className="w-full" disabled={isSubmitting || !isFirebaseConfigured}>
+        <Button
+          type="submit"
+          variant="hero"
+          size="lg"
+          className="w-full"
+          disabled={isSubmitting || !isFirebaseConfigured}
+        >
           {isSubmitting ? "Creating account…" : "Create account"}
         </Button>
       </form>

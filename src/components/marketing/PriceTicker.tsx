@@ -20,7 +20,11 @@ export function PriceTicker() {
           const p = data?.[c.symbol];
           const up = (p?.usd_24h_change ?? 0) >= 0;
           return (
-            <div key={`${c.symbol}-${i}`} className="flex items-center gap-3 text-sm" aria-hidden={i >= COINS.length}>
+            <div
+              key={`${c.symbol}-${i}`}
+              className="flex items-center gap-3 text-sm"
+              aria-hidden={i >= COINS.length}
+            >
               <CoinAvatar symbol={c.symbol} className="h-7 w-7 text-[9px]" />
               <span className="font-semibold text-navy-foreground">{c.symbol}</span>
               <span className="tabular-nums text-navy-muted">

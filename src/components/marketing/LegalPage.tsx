@@ -1,7 +1,15 @@
 import type { ReactNode } from "react";
 import { PageHeader } from "./PageHeader";
 
-export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
+export function LegalPage({
+  title,
+  updated,
+  children,
+}: {
+  title: string;
+  updated: string;
+  children: ReactNode;
+}) {
   return (
     <>
       <PageHeader title={title} description={`Last updated ${updated}`} />

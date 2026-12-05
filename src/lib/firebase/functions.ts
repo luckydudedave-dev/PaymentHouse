@@ -8,17 +8,34 @@ export class DemoModeError extends Error {
 }
 
 export type FnName =
-  | "createDepositRequest" | "adminApproveDeposit" | "createWithdrawalRequest" | "adminProcessWithdrawal"
-  | "adminFundUser" | "adminPlaceWithdrawal" | "sendInternalTransfer" | "adminUpdateUserStatus"
-  | "setUserRole" | "logActivity" | "submitKyc" | "setTransactionPin" | "adminUpdateSettings" | "adminLogAction";
+  | "createDepositRequest"
+  | "adminApproveDeposit"
+  | "createWithdrawalRequest"
+  | "adminProcessWithdrawal"
+  | "adminFundUser"
+  | "adminPlaceWithdrawal"
+  | "sendInternalTransfer"
+  | "adminUpdateUserStatus"
+  | "setUserRole"
+  | "logActivity"
+  | "submitKyc"
+  | "setTransactionPin"
+  | "adminUpdateSettings"
+  | "adminLogAction";
 
-export async function callFn<Res = unknown>(name: FnName, data: Record<string, unknown>): Promise<Res> {
+export async function callFn<Res = unknown>(
+  name: FnName,
+  data: Record<string, unknown>,
+): Promise<Res> {
   if (isDemoMode) throw new DemoModeError();
   const [{ getFunctions, httpsCallable }, { firebaseApp }] = await Promise.all([
     import("firebase/functions"),
     import("./client"),
   ]);
-  const fn = httpsCallable<Record<string, unknown>, Res>(getFunctions(firebaseApp(), functionsRegion), name);
+  const fn = httpsCallable<Record<string, unknown>, Res>(
+    getFunctions(firebaseApp(), functionsRegion),
+    name,
+  );
   const res = await fn(data);
   return res.data;
 }

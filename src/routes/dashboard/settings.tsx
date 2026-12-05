@@ -23,7 +23,10 @@ function SettingsPage() {
             ["Email", p?.email || user?.email || "—"],
             ["Phone", p?.phone || "—"],
             ["Country", p?.country || "—"],
-            ["Account status", <StatusBadge key="s" status={p?.status ?? "pending_verification"} />],
+            [
+              "Account status",
+              <StatusBadge key="s" status={p?.status ?? "pending_verification"} />,
+            ],
             ["Identity check", <StatusBadge key="k" status={p?.kycStatus ?? "none"} />],
           ]}
         />

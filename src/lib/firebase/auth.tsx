@@ -3,7 +3,15 @@
  * never touches it. Role comes from the verified ID-token custom claim (`role`), which only
  * Cloud Functions / the Admin SDK can set.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { isDemoMode } from "./config";
 import { logActivity } from "./functions";
 import { DEMO_UID } from "@/lib/data/demo";
@@ -34,7 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isDemoMode) {
-      setUser({ uid: DEMO_UID, email: "alex@example.com", displayName: "Alex Morgan", emailVerified: true });
+      setUser({
+        uid: DEMO_UID,
+        email: "alex@example.com",
+        displayName: "Alex Morgan",
+        emailVerified: true,
+      });
       setRole("admin");
       setStatus("signed_in");
       return;
@@ -42,7 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let unsub = () => {};
     let cancelled = false;
     (async () => {
-      const [{ onIdTokenChanged }, { firebaseAuth }] = await Promise.all([import("firebase/auth"), import("./client")]);
+      const [{ onIdTokenChanged }, { firebaseAuth }] = await Promise.all([
+        import("firebase/auth"),
+        import("./client"),
+      ]);
       if (cancelled) return;
       unsub = onIdTokenChanged(firebaseAuth(), async (u) => {
         if (!u) {
@@ -54,7 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const token = await u.getIdTokenResult();
         const claim = token.claims["role"];
         setRole(claim === "admin" || claim === "subadmin" ? claim : "user");
-        setUser({ uid: u.uid, email: u.email ?? "", displayName: u.displayName ?? "", emailVerified: u.emailVerified });
+        setUser({
+          uid: u.uid,
+          email: u.email ?? "",
+          displayName: u.displayName ?? "",
+          emailVerified: u.emailVerified,
+        });
         setStatus("signed_in");
       });
     })().catch(() => setStatus("signed_out"));
@@ -67,7 +88,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     if (isDemoMode) return;
     logActivity("logout");
-    const [{ signOut: fbSignOut }, { firebaseAuth }] = await Promise.all([import("firebase/auth"), import("./client")]);
+    const [{ signOut: fbSignOut }, { firebaseAuth }] = await Promise.all([
+      import("firebase/auth"),
+      import("./client"),
+    ]);
     await fbSignOut(firebaseAuth());
   }, []);
 
@@ -78,7 +102,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthState>(
-    () => ({ status, demo: isDemoMode, user, role, isStaff: staffRole(role), isAdmin: role === "admin", signOut, refreshClaims }),
+    () => ({
+      status,
+      demo: isDemoMode,
+      user,
+      role,
+      isStaff: staffRole(role),
+      isAdmin: role === "admin",
+      signOut,
+      refreshClaims,
+    }),
     [status, user, role, signOut, refreshClaims],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

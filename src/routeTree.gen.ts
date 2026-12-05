@@ -27,10 +27,14 @@ import { Route as MarketingSecurityRouteImport } from './routes/_marketing/secur
 import { Route as MarketingServicesRouteImport } from './routes/_marketing/services'
 import { Route as MarketingTermsRouteImport } from './routes/_marketing/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminTransactionsRouteImport } from './routes/admin/transactions'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as DashboardConvertRouteImport } from './routes/dashboard/convert'
+import { Route as DashboardEthereumRouteImport } from './routes/dashboard/Ethereum'
+import { Route as DashboardUSDRouteImport } from './routes/dashboard/USD'
+import { Route as DashboardBillingRouteImport } from './routes/dashboard/billing'
 import { Route as DashboardInstructionsRouteImport } from './routes/dashboard/instructions'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
+import { Route as DashboardTransactionsRouteImport } from './routes/dashboard/transactions'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -120,14 +124,29 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
-const DashboardConvertRoute = DashboardConvertRouteImport.update({
-  id: '/convert',
-  path: '/convert',
+const DashboardEthereumRoute = DashboardEthereumRouteImport.update({
+  id: '/Ethereum',
+  path: '/Ethereum',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardUSDRoute = DashboardUSDRouteImport.update({
+  id: '/USD',
+  path: '/USD',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardBillingRoute = DashboardBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const DashboardInstructionsRoute = DashboardInstructionsRouteImport.update({
@@ -138,6 +157,11 @@ const DashboardInstructionsRoute = DashboardInstructionsRouteImport.update({
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardTransactionsRoute = DashboardTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 
@@ -157,9 +181,13 @@ export interface FileRoutesByFullPath {
   '/security': typeof MarketingSecurityRoute
   '/services': typeof MarketingServicesRoute
   '/terms': typeof MarketingTermsRoute
-  '/dashboard/convert': typeof DashboardConvertRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/dashboard/Ethereum': typeof DashboardEthereumRoute
+  '/dashboard/USD': typeof DashboardUSDRoute
+  '/dashboard/billing': typeof DashboardBillingRoute
   '/dashboard/instructions': typeof DashboardInstructionsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -177,9 +205,13 @@ export interface FileRoutesByTo {
   '/security': typeof MarketingSecurityRoute
   '/services': typeof MarketingServicesRoute
   '/terms': typeof MarketingTermsRoute
-  '/dashboard/convert': typeof DashboardConvertRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/dashboard/Ethereum': typeof DashboardEthereumRoute
+  '/dashboard/USD': typeof DashboardUSDRoute
+  '/dashboard/billing': typeof DashboardBillingRoute
   '/dashboard/instructions': typeof DashboardInstructionsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
 }
@@ -201,9 +233,13 @@ export interface FileRoutesById {
   '/_marketing/security': typeof MarketingSecurityRoute
   '/_marketing/services': typeof MarketingServicesRoute
   '/_marketing/terms': typeof MarketingTermsRoute
-  '/dashboard/convert': typeof DashboardConvertRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/dashboard/Ethereum': typeof DashboardEthereumRoute
+  '/dashboard/USD': typeof DashboardUSDRoute
+  '/dashboard/billing': typeof DashboardBillingRoute
   '/dashboard/instructions': typeof DashboardInstructionsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/_marketing/': typeof MarketingIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -226,9 +262,13 @@ export interface FileRouteTypes {
     | '/security'
     | '/services'
     | '/terms'
-    | '/dashboard/convert'
+    | '/admin/transactions'
+    | '/dashboard/Ethereum'
+    | '/dashboard/USD'
+    | '/dashboard/billing'
     | '/dashboard/instructions'
     | '/dashboard/settings'
+    | '/dashboard/transactions'
     | '/admin/'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
@@ -246,9 +286,13 @@ export interface FileRouteTypes {
     | '/security'
     | '/services'
     | '/terms'
-    | '/dashboard/convert'
+    | '/admin/transactions'
+    | '/dashboard/Ethereum'
+    | '/dashboard/USD'
+    | '/dashboard/billing'
     | '/dashboard/instructions'
     | '/dashboard/settings'
+    | '/dashboard/transactions'
     | '/admin'
     | '/dashboard'
   id:
@@ -269,9 +313,13 @@ export interface FileRouteTypes {
     | '/_marketing/security'
     | '/_marketing/services'
     | '/_marketing/terms'
-    | '/dashboard/convert'
+    | '/admin/transactions'
+    | '/dashboard/Ethereum'
+    | '/dashboard/USD'
+    | '/dashboard/billing'
     | '/dashboard/instructions'
     | '/dashboard/settings'
+    | '/dashboard/transactions'
     | '/_marketing/'
     | '/admin/'
     | '/dashboard/'
@@ -412,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/'
@@ -419,11 +474,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/dashboard/convert': {
-      id: '/dashboard/convert'
-      path: '/convert'
-      fullPath: '/dashboard/convert'
-      preLoaderRoute: typeof DashboardConvertRouteImport
+    '/dashboard/Ethereum': {
+      id: '/dashboard/Ethereum'
+      path: '/Ethereum'
+      fullPath: '/dashboard/Ethereum'
+      preLoaderRoute: typeof DashboardEthereumRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/USD': {
+      id: '/dashboard/USD'
+      path: '/USD'
+      fullPath: '/dashboard/USD'
+      preLoaderRoute: typeof DashboardUSDRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/billing': {
+      id: '/dashboard/billing'
+      path: '/billing'
+      fullPath: '/dashboard/billing'
+      preLoaderRoute: typeof DashboardBillingRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/instructions': {
@@ -438,6 +507,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/dashboard/settings'
       preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/transactions': {
+      id: '/dashboard/transactions'
+      path: '/transactions'
+      fullPath: '/dashboard/transactions'
+      preLoaderRoute: typeof DashboardTransactionsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
   }
@@ -490,10 +566,12 @@ const MarketingRouteRouteWithChildren = MarketingRouteRoute._addFileChildren(
 )
 
 interface AdminRouteRouteChildren {
+  AdminTransactionsRoute: typeof AdminTransactionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminTransactionsRoute: AdminTransactionsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -502,16 +580,22 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 )
 
 interface DashboardRouteRouteChildren {
-  DashboardConvertRoute: typeof DashboardConvertRoute
+  DashboardEthereumRoute: typeof DashboardEthereumRoute
+  DashboardUSDRoute: typeof DashboardUSDRoute
+  DashboardBillingRoute: typeof DashboardBillingRoute
   DashboardInstructionsRoute: typeof DashboardInstructionsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardTransactionsRoute: typeof DashboardTransactionsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
-  DashboardConvertRoute: DashboardConvertRoute,
+  DashboardEthereumRoute: DashboardEthereumRoute,
+  DashboardUSDRoute: DashboardUSDRoute,
+  DashboardBillingRoute: DashboardBillingRoute,
   DashboardInstructionsRoute: DashboardInstructionsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardTransactionsRoute: DashboardTransactionsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 

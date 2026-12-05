@@ -13,7 +13,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/_marketing/contact")({
-  head: () => pageMeta("Contact & support", "Get in touch with PaymentHouse support or sales. We reply 24/7."),
+  head: () =>
+    pageMeta(
+      "Contact & support",
+      "Get in touch with PaymentHouse support or sales. We reply 24/7.",
+    ),
   component: ContactPage,
 });
 
@@ -49,12 +53,19 @@ function ContactPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Support" title="We're here to help" description="Send us a message and a specialist will reply — usually within a few hours." />
+      <PageHeader
+        eyebrow="Support"
+        title="We're here to help"
+        description="Send us a message and a specialist will reply — usually within a few hours."
+      />
       <section className="py-20">
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.5fr]">
           <div className="space-y-4">
             {INFO.map((i) => (
-              <div key={i.title} className="flex items-start gap-4 rounded-2xl border bg-card p-5 shadow-card">
+              <div
+                key={i.title}
+                className="flex items-start gap-4 rounded-2xl border bg-card p-5 shadow-card"
+              >
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
                   <i.icon className="h-5 w-5" />
                 </div>
@@ -65,22 +76,48 @@ function ContactPage() {
               </div>
             ))}
           </div>
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 rounded-2xl border bg-card p-8 shadow-card">
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="space-y-5 rounded-2xl border bg-card p-8 shadow-card"
+          >
             <div className="grid gap-5 sm:grid-cols-2">
               <Field id="name" label="Full name" error={errors.name?.message}>
-                <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
+                <Input
+                  id="name"
+                  autoComplete="name"
+                  aria-invalid={!!errors.name}
+                  {...register("name")}
+                />
               </Field>
               <Field id="email" label="Email" error={errors.email?.message}>
-                <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  aria-invalid={!!errors.email}
+                  {...register("email")}
+                />
               </Field>
             </div>
             <Field id="subject" label="Subject" error={errors.subject?.message}>
               <Input id="subject" aria-invalid={!!errors.subject} {...register("subject")} />
             </Field>
             <Field id="message" label="Message" error={errors.message?.message}>
-              <Textarea id="message" rows={6} aria-invalid={!!errors.message} {...register("message")} />
+              <Textarea
+                id="message"
+                rows={6}
+                aria-invalid={!!errors.message}
+                {...register("message")}
+              />
             </Field>
-            <Button type="submit" variant="hero" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
+            <Button
+              type="submit"
+              variant="hero"
+              size="lg"
+              disabled={isSubmitting}
+              className="w-full sm:w-auto"
+            >
               {isSubmitting ? "Sending…" : "Send message"}
             </Button>
           </form>
@@ -90,12 +127,26 @@ function ContactPage() {
   );
 }
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string | undefined; children: ReactNode }) {
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string | undefined;
+  children: ReactNode;
+}) {
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -7,7 +7,11 @@ import { pageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/pricing")({
-  head: () => pageMeta("Pricing & fees", "Transparent pricing: free deposits, free internal transfers and low withdrawal fees."),
+  head: () =>
+    pageMeta(
+      "Pricing & fees",
+      "Transparent pricing: free deposits, free internal transfers and low withdrawal fees.",
+    ),
   component: PricingPage,
 });
 
@@ -16,20 +20,35 @@ const TIERS = [
     name: "Standard",
     price: "Free",
     desc: "For individuals getting started.",
-    features: ["Crypto & bank deposits", "Free internal transfers", "$10,000 daily withdrawal limit", "Email support"],
+    features: [
+      "Crypto & bank deposits",
+      "Free internal transfers",
+      "$10,000 daily withdrawal limit",
+      "Email support",
+    ],
   },
   {
     name: "Pro",
     price: "Free",
     desc: "Verified accounts with higher limits.",
-    features: ["Everything in Standard", "$100,000 daily withdrawal limit", "Priority withdrawals", "24/7 live chat"],
+    features: [
+      "Everything in Standard",
+      "$100,000 daily withdrawal limit",
+      "Priority withdrawals",
+      "24/7 live chat",
+    ],
     featured: true,
   },
   {
     name: "Business",
     price: "Custom",
     desc: "For companies moving volume.",
-    features: ["Everything in Pro", "Custom limits", "Dedicated account manager", "Volume-based fees"],
+    features: [
+      "Everything in Pro",
+      "Custom limits",
+      "Dedicated account manager",
+      "Volume-based fees",
+    ],
   },
 ];
 
@@ -46,7 +65,11 @@ const FEES = [
 function PricingPage() {
   return (
     <>
-      <PageHeader eyebrow="Pricing" title="Simple, transparent fees" description="No monthly fees. No hidden spreads. You always see the exact fee before you confirm." />
+      <PageHeader
+        eyebrow="Pricing"
+        title="Simple, transparent fees"
+        description="No monthly fees. No hidden spreads. You always see the exact fee before you confirm."
+      />
       <section className="py-24">
         <div className="container-page grid gap-6 lg:grid-cols-3">
           {TIERS.map((t) => (
@@ -84,9 +107,15 @@ function PricingPage() {
             <table className="w-full text-left text-sm">
               <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
-                  <th scope="col" className="px-6 py-4">Action</th>
-                  <th scope="col" className="px-6 py-4">Fee</th>
-                  <th scope="col" className="hidden px-6 py-4 sm:table-cell">Typical time</th>
+                  <th scope="col" className="px-6 py-4">
+                    Action
+                  </th>
+                  <th scope="col" className="px-6 py-4">
+                    Fee
+                  </th>
+                  <th scope="col" className="hidden px-6 py-4 sm:table-cell">
+                    Typical time
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y">
