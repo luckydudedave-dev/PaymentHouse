@@ -30,10 +30,10 @@ const COLUMNS = [
 ] as const;
 
 const SOCIAL = [
-  { icon: Twitter, label: "X / Twitter", href: "https://x.com" },
-  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
-  { icon: Youtube, label: "YouTube", href: "https://youtube.com" },
-  { icon: Github, label: "GitHub", href: "https://github.com" },
+  { icon: Twitter, label: "X / Twitter" },
+  { icon: Linkedin, label: "LinkedIn" },
+  { icon: Youtube, label: "YouTube" },
+  { icon: Github, label: "GitHub" },
 ];
 
 export function SiteFooter() {

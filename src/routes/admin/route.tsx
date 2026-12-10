@@ -1,5 +1,5 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
-import { LayoutDashboard, ReceiptText } from "lucide-react";
+import { LayoutDashboard, MinusCircle, ReceiptText, Users } from "lucide-react";
 
 import { AppShell, ScreenLoader, useGuard, type NavItem } from "@/components/app/AppShell";
 
@@ -14,6 +14,16 @@ const NAV: NavItem[] = [
     to: "/admin/transactions",
     label: "Transaction History",
     icon: ReceiptText,
+  },
+  {
+    to: "/admin/users",
+    label: "Users",
+    icon: Users,
+  },
+  {
+    to: "/admin/deduct",
+    label: "Deduct Balance",
+    icon: MinusCircle,
   },
 ];
 

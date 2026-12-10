@@ -98,7 +98,7 @@ function SecurityPage() {
               className="font-medium text-primary underline-offset-4 hover:underline"
               href="mailto:security@paymenthouse.com"
             >
-              security@paymenthouse.com
+              info@paymenthouse.net
             </a>{" "}
             and our security team will respond within 24 hours.
           </p>

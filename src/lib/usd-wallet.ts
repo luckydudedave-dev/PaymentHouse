@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -177,28 +178,45 @@ export async function rejectConversion(requestId: string, reviewer: string) {
   });
 }
 
+
+
+/** Admin deletes a reviewed conversion request. Pending requests can't be deleted. */
+export async function deleteConversionRequest(requestId: string) {
+  const snap = await getDoc(conversionRef(requestId));
+  if (!snap.exists()) throw new Error("Request not found.");
+  if (snap.data().status === "pending") {
+    throw new Error("Approve or reject this request before deleting it.");
+  }
+  await deleteDoc(conversionRef(requestId));
+}
+
 /* ------------------------------------------------------------------ */
 /* USD transfer / withdrawal (client requests, admin reviews)          */
 /* ------------------------------------------------------------------ */
 
-/** Moves USD from balance into locked and creates a pending request. */
+/** Moves USD from balance into locked and creates a pending request. Returns the request id. */
 async function lockUsdAndRequest(
   uid: string,
-  amount: number,
+  rawAmount: number,
   kind: "transfer" | "withdrawal",
   details: Record<string, string>,
-) {
-  if (!(amount > 0)) throw new Error("Enter a valid amount.");
+): Promise<string> {
+  const amount = round2(rawAmount);
+  if (!Number.isFinite(amount) || amount < 0.01) throw new Error("Enter a valid amount.");
+
+  const requestDoc = doc(collection(firestore(), USD_REQUESTS));
+  const ledgerDoc = doc(ledgerCol(uid));
 
   await runTransaction(firestore(), async (tx) => {
     const snap = await tx.get(assetRef(uid, "USD"));
-    const balance = Number(snap.data()?.balance ?? 0);
-    const locked = Number(snap.data()?.locked ?? 0);
-    if (amount > balance) throw new Error("Insufficient USD balance.");
+    const balance = round2(Number(snap.data()?.balance ?? 0));
+    const locked = round2(Number(snap.data()?.locked ?? 0));
 
-    const requestDoc = doc(collection(firestore(), USD_REQUESTS));
-    const ledgerDoc = doc(ledgerCol(uid));
+    if (amount > balance) {
+      throw new Error(`Insufficient USD balance. Available: $${balance.toFixed(2)}.`);
+    }
 
+    // Hold the money: balance goes down, locked goes up.
     tx.set(
       assetRef(uid, "USD"),
       { symbol: "USD", balance: round2(balance - amount), locked: round2(locked + amount) },
@@ -222,22 +240,25 @@ async function lockUsdAndRequest(
       createdAt: serverTimestamp(),
     });
   });
+
+  return requestDoc.id;
 }
+
+export type BankDetails = {
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+};
 
 export const requestUsdTransfer = (
   uid: string,
   amount: number,
-  recipientEmail: string,
+  bank: BankDetails,
   note = "",
-) => lockUsdAndRequest(uid, amount, "transfer", { recipientEmail, note });
+) => lockUsdAndRequest(uid, amount, "transfer", { ...bank, method: bank.bankName, note });
 
-export const requestUsdWithdrawal = (
-  uid: string,
-  amount: number,
-  method: string,
-  accountName: string,
-  accountDetails: string,
-) => lockUsdAndRequest(uid, amount, "withdrawal", { method, accountName, accountDetails });
+export const requestUsdWithdrawal = (uid: string, amount: number, bank: BankDetails) =>
+  lockUsdAndRequest(uid, amount, "withdrawal", { ...bank, method: bank.bankName });
 
 /** Finds a user's uid by email (assumes users/{uid} has an `email` field). */
 async function findUidByEmail(email: string): Promise<string> {
@@ -255,17 +276,22 @@ async function findUidByEmail(email: string): Promise<string> {
 /**
  * Admin approves a USD request.
  * - withdrawal: the locked USD is removed (admin pays the user outside the app)
- * - transfer: the locked USD is removed and credited to the recipient
+ * - transfer: the locked USD is removed (and credited to the recipient
+ *   if the request has a recipientEmail)
  */
 export async function approveUsdRequest(requestId: string, reviewer: string) {
   // Queries can't run inside a transaction, so resolve the recipient first
   const preSnap = await getDoc(usdRequestRef(requestId));
   if (!preSnap.exists()) throw new Error("Request not found.");
   const pre = preSnap.data();
+
   const recipientUid =
-    pre.kind === "transfer" ? await findUidByEmail(String(pre.recipientEmail)) : null;
+    pre.kind === "transfer" && pre.recipientEmail
+      ? await findUidByEmail(String(pre.recipientEmail))
+      : null;
 
   await runTransaction(firestore(), async (tx) => {
+    // All reads first
     const reqSnap = await tx.get(usdRequestRef(requestId));
     if (!reqSnap.exists()) throw new Error("Request not found.");
 
@@ -273,21 +299,23 @@ export async function approveUsdRequest(requestId: string, reviewer: string) {
     if (req.status !== "pending") throw new Error("This request was already reviewed.");
 
     const uid = String(req.uid);
-    const amount = Number(req.amount);
+    const amount = round2(Number(req.amount));
+
+    if (recipientUid && recipientUid === uid) {
+      throw new Error("The recipient is the same account as the sender.");
+    }
 
     const senderSnap = await tx.get(assetRef(uid, "USD"));
     const recipientSnap = recipientUid ? await tx.get(assetRef(recipientUid, "USD")) : null;
 
-    const locked = Number(senderSnap.data()?.locked ?? 0);
-    if (locked + 0.001 < amount) throw new Error("Locked USD is lower than the request.");
+    const balance = round2(Number(senderSnap.data()?.balance ?? 0));
+    const locked = round2(Number(senderSnap.data()?.locked ?? 0));
+    if (locked < amount) throw new Error("Locked USD is lower than the request.");
 
+    // Then writes: the held amount leaves the sender for good.
     tx.set(
       assetRef(uid, "USD"),
-      {
-        symbol: "USD",
-        balance: Number(senderSnap.data()?.balance ?? 0),
-        locked: round2(Math.max(0, locked - amount)),
-      },
+      { symbol: "USD", balance, locked: round2(locked - amount) },
       { merge: true },
     );
 
@@ -297,7 +325,7 @@ export async function approveUsdRequest(requestId: string, reviewer: string) {
         {
           symbol: "USD",
           balance: round2(Number(recipientSnap.data()?.balance ?? 0) + amount),
-          locked: Number(recipientSnap.data()?.locked ?? 0),
+          locked: round2(Number(recipientSnap.data()?.locked ?? 0)),
         },
         { merge: true },
       );
@@ -332,11 +360,11 @@ export async function rejectUsdRequest(requestId: string, reviewer: string) {
     if (req.status !== "pending") throw new Error("This request was already reviewed.");
 
     const uid = String(req.uid);
-    const amount = Number(req.amount);
+    const amount = round2(Number(req.amount));
 
     const snap = await tx.get(assetRef(uid, "USD"));
-    const balance = Number(snap.data()?.balance ?? 0);
-    const locked = Number(snap.data()?.locked ?? 0);
+    const balance = round2(Number(snap.data()?.balance ?? 0));
+    const locked = round2(Number(snap.data()?.locked ?? 0));
     const back = Math.min(amount, locked);
 
     tx.set(
@@ -368,6 +396,10 @@ export type UsdRequest = {
   createdAt: number;
   recipientEmail?: string;
   method?: string;
+  bankName?: string;
+  accountName?: string;
+  accountNumber?: string;
+  note?: string;
 };
 
 export type ReceivedTransfer = {
@@ -405,6 +437,10 @@ export function useUsdRequests(uid?: string) {
               createdAt: toMillis(x.createdAt),
               recipientEmail: x.recipientEmail,
               method: x.method,
+              bankName: x.bankName,
+              accountName: x.accountName,
+              accountNumber: x.accountNumber,
+              note: x.note,
             } as UsdRequest;
           }),
         ),

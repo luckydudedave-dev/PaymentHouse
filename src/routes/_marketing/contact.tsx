@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { firebaseApp } from "@/lib/firebase/client";
+import { functionsRegion, isFirebaseConfigured } from "@/lib/firebase/config";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/_marketing/contact")({
@@ -26,11 +28,13 @@ const schema = z.object({
   email: z.string().trim().email("Enter a valid email").max(255),
   subject: z.string().trim().min(3, "Add a short subject").max(150),
   message: z.string().trim().min(10, "Tell us a bit more (10+ characters)").max(2000),
+  // Hidden spam trap: real visitors never fill this in, bots do
+  website: z.string().optional(),
 });
 type FormValues = z.infer<typeof schema>;
 
 const INFO = [
-  { icon: Mail, title: "Email", text: "support@paymenthouse.com" },
+  { icon: Mail, title: "Email", text: "info@paymenthouse.net" },
   { icon: MessageSquare, title: "Live chat", text: "Inside your dashboard" },
   { icon: Clock, title: "Hours", text: "24 hours, 7 days a week" },
   { icon: MapPin, title: "Office", text: "New York, NY, United States" },
@@ -44,11 +48,32 @@ function ContactPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-  // Step 1: no backend yet — tickets will be saved to Firestore in a later step.
-  const onSubmit = async (_values: FormValues) => {
-    await new Promise((r) => setTimeout(r, 600));
-    toast.success("Message sent", { description: "Our team will get back to you shortly." });
-    reset();
+  const onSubmit = async (values: FormValues) => {
+    if (!isFirebaseConfigured) {
+      toast.error("Messaging is not set up yet.", {
+        description: "Please email info@paymenthouse.net directly.",
+      });
+      return;
+    }
+
+    try {
+      // Loaded on demand so the marketing pages stay light
+      const { getFunctions, httpsCallable } = await import("firebase/functions");
+      const send = httpsCallable(
+        getFunctions(firebaseApp(), functionsRegion),
+        "sendContactMessage",
+      );
+
+      await send(values);
+
+      toast.success("Message sent", { description: "Our team will get back to you shortly." });
+      reset();
+    } catch (error) {
+      console.error("Contact form failed:", error);
+      toast.error("We couldn't send your message.", {
+        description: "Please try again, or email info@paymenthouse.net directly.",
+      });
+    }
   };
 
   return (
@@ -79,8 +104,20 @@ function ContactPage() {
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="space-y-5 rounded-2xl border bg-card p-8 shadow-card"
+            className="relative space-y-5 overflow-hidden rounded-2xl border bg-card p-8 shadow-card"
           >
+            {/* Honeypot: hidden from people, visible to bots */}
+            <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                {...register("website")}
+              />
+            </div>
+
             <div className="grid gap-5 sm:grid-cols-2">
               <Field id="name" label="Full name" error={errors.name?.message}>
                 <Input

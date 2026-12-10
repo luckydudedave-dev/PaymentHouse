@@ -27,7 +27,11 @@ import { Route as MarketingSecurityRouteImport } from './routes/_marketing/secur
 import { Route as MarketingServicesRouteImport } from './routes/_marketing/services'
 import { Route as MarketingTermsRouteImport } from './routes/_marketing/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminConversionsRouteImport } from './routes/admin/conversions'
+import { Route as AdminDeductRouteImport } from './routes/admin/deduct'
 import { Route as AdminTransactionsRouteImport } from './routes/admin/transactions'
+import { Route as AdminUsdRouteImport } from './routes/admin/usd'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardEthereumRouteImport } from './routes/dashboard/Ethereum'
 import { Route as DashboardUSDRouteImport } from './routes/dashboard/USD'
@@ -124,9 +128,29 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminConversionsRoute = AdminConversionsRouteImport.update({
+  id: '/conversions',
+  path: '/conversions',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminDeductRoute = AdminDeductRouteImport.update({
+  id: '/deduct',
+  path: '/deduct',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminUsdRoute = AdminUsdRouteImport.update({
+  id: '/usd',
+  path: '/usd',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -181,7 +205,11 @@ export interface FileRoutesByFullPath {
   '/security': typeof MarketingSecurityRoute
   '/services': typeof MarketingServicesRoute
   '/terms': typeof MarketingTermsRoute
+  '/admin/conversions': typeof AdminConversionsRoute
+  '/admin/deduct': typeof AdminDeductRoute
   '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/usd': typeof AdminUsdRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/Ethereum': typeof DashboardEthereumRoute
   '/dashboard/USD': typeof DashboardUSDRoute
   '/dashboard/billing': typeof DashboardBillingRoute
@@ -205,7 +233,11 @@ export interface FileRoutesByTo {
   '/security': typeof MarketingSecurityRoute
   '/services': typeof MarketingServicesRoute
   '/terms': typeof MarketingTermsRoute
+  '/admin/conversions': typeof AdminConversionsRoute
+  '/admin/deduct': typeof AdminDeductRoute
   '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/usd': typeof AdminUsdRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/Ethereum': typeof DashboardEthereumRoute
   '/dashboard/USD': typeof DashboardUSDRoute
   '/dashboard/billing': typeof DashboardBillingRoute
@@ -233,7 +265,11 @@ export interface FileRoutesById {
   '/_marketing/security': typeof MarketingSecurityRoute
   '/_marketing/services': typeof MarketingServicesRoute
   '/_marketing/terms': typeof MarketingTermsRoute
+  '/admin/conversions': typeof AdminConversionsRoute
+  '/admin/deduct': typeof AdminDeductRoute
   '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/usd': typeof AdminUsdRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/Ethereum': typeof DashboardEthereumRoute
   '/dashboard/USD': typeof DashboardUSDRoute
   '/dashboard/billing': typeof DashboardBillingRoute
@@ -262,7 +298,11 @@ export interface FileRouteTypes {
     | '/security'
     | '/services'
     | '/terms'
+    | '/admin/conversions'
+    | '/admin/deduct'
     | '/admin/transactions'
+    | '/admin/usd'
+    | '/admin/users'
     | '/dashboard/Ethereum'
     | '/dashboard/USD'
     | '/dashboard/billing'
@@ -286,7 +326,11 @@ export interface FileRouteTypes {
     | '/security'
     | '/services'
     | '/terms'
+    | '/admin/conversions'
+    | '/admin/deduct'
     | '/admin/transactions'
+    | '/admin/usd'
+    | '/admin/users'
     | '/dashboard/Ethereum'
     | '/dashboard/USD'
     | '/dashboard/billing'
@@ -313,7 +357,11 @@ export interface FileRouteTypes {
     | '/_marketing/security'
     | '/_marketing/services'
     | '/_marketing/terms'
+    | '/admin/conversions'
+    | '/admin/deduct'
     | '/admin/transactions'
+    | '/admin/usd'
+    | '/admin/users'
     | '/dashboard/Ethereum'
     | '/dashboard/USD'
     | '/dashboard/billing'
@@ -460,11 +508,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/conversions': {
+      id: '/admin/conversions'
+      path: '/conversions'
+      fullPath: '/admin/conversions'
+      preLoaderRoute: typeof AdminConversionsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/deduct': {
+      id: '/admin/deduct'
+      path: '/deduct'
+      fullPath: '/admin/deduct'
+      preLoaderRoute: typeof AdminDeductRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/transactions': {
       id: '/admin/transactions'
       path: '/transactions'
       fullPath: '/admin/transactions'
       preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/usd': {
+      id: '/admin/usd'
+      path: '/usd'
+      fullPath: '/admin/usd'
+      preLoaderRoute: typeof AdminUsdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/dashboard/': {
@@ -566,12 +642,20 @@ const MarketingRouteRouteWithChildren = MarketingRouteRoute._addFileChildren(
 )
 
 interface AdminRouteRouteChildren {
+  AdminConversionsRoute: typeof AdminConversionsRoute
+  AdminDeductRoute: typeof AdminDeductRoute
   AdminTransactionsRoute: typeof AdminTransactionsRoute
+  AdminUsdRoute: typeof AdminUsdRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminConversionsRoute: AdminConversionsRoute,
+  AdminDeductRoute: AdminDeductRoute,
   AdminTransactionsRoute: AdminTransactionsRoute,
+  AdminUsdRoute: AdminUsdRoute,
+  AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

@@ -1,16 +1,13 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, ExternalLink, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { FundUserPanel } from "@/components/admin/FundUserPanel";
 import { DepositAddressPanel } from "@/components/app/DepositAddressPanel";
+import { useAllUsers } from "@/lib/admin-users";
 
-import { PageTitle, StatCard, Panel } from "@/components/app/ui";
-import { Button } from "@/components/ui/button";
-import { useRequests, useUsers } from "@/lib/data/hooks";
+import { PageTitle, StatCard } from "@/components/app/ui";
 import { useAuth } from "@/lib/firebase/auth";
 import { useDemoDepositRequests } from "@/lib/demo-deposit-queue";
-import { approveConversion, rejectConversion } from "@/lib/usd-wallet";
+import { useUsdRequests } from "@/lib/usd-wallet";
 import { formatUsd } from "@/lib/prices";
 import { pageMeta } from "@/lib/seo";
 
@@ -19,47 +16,66 @@ export const Route = createFileRoute("/admin/")({
   component: AdminOverview,
 });
 
+function PendingCard({
+  to,
+  label,
+  count,
+  detail,
+  cta,
+}: {
+  to: "/admin/conversions" | "/admin/usd";
+  label: string;
+  count: number;
+  detail: string;
+  cta: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className={`group block rounded-xl border p-5 transition-colors hover:border-primary ${
+        count > 0 ? "border-amber-500/40 bg-amber-500/5" : "bg-card"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        {count > 0 && (
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
+          </span>
+        )}
+      </div>
+
+      <p className="mt-2 text-3xl font-bold">{count}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+
+      <p className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+        {cta}
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+      </p>
+    </Link>
+  );
+}
+
 function AdminOverview() {
-  const users = useUsers();
-  const deps = useRequests("deposit");
-  const wds = useRequests("withdrawal");
-
-  const { user, isStaff } = useAuth();
+  const { isStaff } = useAuth();
   const demoRequests = useDemoDepositRequests();
+  const allUsers = useAllUsers(isStaff);
+  const usdRequests = useUsdRequests();
 
-  const [processing, setProcessing] = useState<string | null>(null);
+  // Ethereum conversion summary
+  const pendingConversions = demoRequests.filter((r) => r.status === "pending");
+  const pendingEth = pendingConversions.reduce((sum, r) => sum + Number(r.ethAmount), 0);
+  const pendingConversionUsd = pendingConversions.reduce(
+    (sum, r) => sum + Number(r.estimatedUsd),
+    0,
+  );
 
-  const pending = (items?: { status: string }[]) =>
-    (items ?? []).filter((item) => item.status === "pending").length;
-
-  async function reviewRequest(id: string, status: "approved" | "rejected") {
-    if (!isStaff) {
-      toast.error("You do not have permission to review requests.");
-      return;
-    }
-
-    if (!user?.email) {
-      toast.error("Your administrator account email is unavailable.");
-      return;
-    }
-
-    setProcessing(id);
-
-    try {
-      if (status === "approved") {
-        await approveConversion(id, user.email);
-        toast.success("Approved. ETH removed and USD credited to the user.");
-      } else {
-        await rejectConversion(id, user.email);
-        toast.success("Rejected. ETH returned to the user.");
-      }
-    } catch (error) {
-      console.error("Request review failed:", error);
-      toast.error(error instanceof Error ? error.message : "Could not update this request.");
-    } finally {
-      setProcessing(null);
-    }
-  }
+  // USD requests summary
+  const pendingUsd = usdRequests.filter((r) => r.status === "pending");
+  const pendingWithdrawals = pendingUsd.filter((r) => r.kind === "withdrawal").length;
+  const pendingTransfers = pendingUsd.filter((r) => r.kind === "transfer").length;
+  const pendingUsdTotal = pendingUsd.reduce((sum, r) => sum + r.amount, 0);
 
   return (
     <>
@@ -71,15 +87,31 @@ function AdminOverview() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Users"
-          value={users.loading ? "..." : users.error ? "Unavailable" : (users.data?.length ?? 0)}
+          value={allUsers.loading ? "..." : allUsers.error ? "Unavailable" : allUsers.users.length}
         />
-        <StatCard
-          label="Pending deposits"
-          value={deps.loading ? "..." : deps.error ? "Unavailable" : pending(deps.data)}
+
+        <PendingCard
+          to="/admin/conversions"
+          label="Ethereum conversion requests"
+          count={pendingConversions.length}
+          detail={
+            pendingConversions.length === 0
+              ? "Nothing waiting for review"
+              : `${pendingEth} ETH · ${formatUsd(pendingConversionUsd)}`
+          }
+          cta="Review conversions"
         />
-        <StatCard
-          label="Pending withdrawals"
-          value={wds.loading ? "..." : wds.error ? "Unavailable" : pending(wds.data)}
+
+        <PendingCard
+          to="/admin/usd"
+          label="Pending USD requests"
+          count={pendingUsd.length}
+          detail={
+            pendingUsd.length === 0
+              ? "Nothing waiting for review"
+              : `${pendingWithdrawals} withdrawal${pendingWithdrawals === 1 ? "" : "s"} · ${pendingTransfers} transfer${pendingTransfers === 1 ? "" : "s"} · ${formatUsd(pendingUsdTotal)}`
+          }
+          cta="Review requests"
         />
       </div>
 
@@ -89,104 +121,6 @@ function AdminOverview() {
 
       <div className="mt-8">
         <DepositAddressPanel />
-      </div>
-
-      <div className="mt-8">
-        <Panel title="Conversion requests">
-          {!isStaff ? (
-            <p className="text-sm text-muted-foreground">
-              Staff access is required to review requests.
-            </p>
-          ) : demoRequests.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No conversion requests have been submitted yet.
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {demoRequests.map((request) => {
-                const isPending = request.status === "pending";
-                const isProcessing = processing === request.id;
-
-                return (
-                  <div key={request.id} className="space-y-4 rounded-xl border p-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold">{request.userName || request.userEmail}</p>
-                        <p className="text-sm text-muted-foreground">{request.userEmail}</p>
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          Request ID: {request.id}
-                        </p>
-                      </div>
-
-                      <span className="rounded-full border px-3 py-1 text-xs font-medium capitalize">
-                        {request.status}
-                      </span>
-                    </div>
-
-                    <div className="grid gap-3 rounded-lg bg-muted/40 p-3 sm:grid-cols-2">
-                      <div>
-                        <p className="text-xs text-muted-foreground">ETH to be removed</p>
-                        <p className="font-semibold">{request.ethAmount} ETH</p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-muted-foreground">USD to be credited</p>
-                        <p className="font-semibold">{formatUsd(request.estimatedUsd)}</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium">Submitted attachment</p>
-                      <p className="text-sm text-muted-foreground">{request.receiptName}</p>
-
-                      <a
-                        href={request.receiptDataUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-primary underline"
-                      >
-                        {request.receiptType.startsWith("image/") ? "View image" : "View PDF"}
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </div>
-
-                    {isPending ? (
-                      <div className="flex flex-wrap gap-2 border-t pt-4">
-                        <Button
-                          type="button"
-                          disabled={isProcessing}
-                          onClick={() => reviewRequest(request.id, "approved")}
-                        >
-                          <CheckCircle2 className="mr-2 h-4 w-4" />
-                          {isProcessing ? "Processing..." : "Approve"}
-                        </Button>
-
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={isProcessing}
-                          onClick={() => reviewRequest(request.id, "rejected")}
-                        >
-                          <XCircle className="mr-2 h-4 w-4" />
-                          Reject
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="border-t pt-3 text-sm text-muted-foreground">
-                        <p>Reviewed by: {request.reviewedBy || "Administrator"}</p>
-                        {request.status === "approved" && (
-                          <p className="mt-1 font-medium">
-                            Credited: {formatUsd(request.creditedUsd ?? 0)}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Panel>
       </div>
     </>
   );
