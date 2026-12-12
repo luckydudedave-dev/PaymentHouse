@@ -8,8 +8,16 @@ export const Route = createFileRoute('/sitemap.xml')({
     handlers: {
       GET: async () => {
         const pages = [
-          '/',
-          // Add your other public page paths here.
+           '/',
+  '/about',
+  '/coins',
+  '/contact',
+  '/faq',
+  '/pricing',
+  '/privacy',
+  '/security',
+  '/services',
+  '/terms',
         ]
 
         const urls = pages
